@@ -1,0 +1,96 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Comic+Neue:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=Quicksand:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Chalkboard SE", "Chalkboard SE Normal", "Fredoka", "Comic Neue", "Comic Sans MS", "Quicksand", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Cute custom scrollbar matching our pastel theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 999px;
+  border: 2px solid transparent;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Floating animation for our cute stickers */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(3deg);
+  }
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(2deg);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(244, 63, 94, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(244, 63, 94, 0.6);
+  }
+}
+
+.animate-sticker {
+  animation: float 4s ease-in-out infinite;
+}
+
+.animate-sticker-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+.glow-pink {
+  box-shadow: 0 0 15px rgba(244, 63, 94, 0.15);
+}
+.glow-pink:hover {
+  box-shadow: 0 0 25px rgba(244, 63, 94, 0.35);
+}
+
+.glow-blue {
+  box-shadow: 0 0 15px rgba(14, 165, 233, 0.15);
+}
+.glow-blue:hover {
+  box-shadow: 0 0 25px rgba(14, 165, 233, 0.35);
+}
+
+.glow-green {
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
+}
+.glow-green:hover {
+  box-shadow: 0 0 25px rgba(16, 185, 129, 0.35);
+}
+
+.glow-yellow {
+  box-shadow: 0 0 15px rgba(245, 158, 11, 0.15);
+}
+.glow-yellow:hover {
+  box-shadow: 0 0 25px rgba(245, 158, 11, 0.35);
+}
+
+.glow-neutral {
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+}
+.glow-neutral:hover {
+  box-shadow: 0 0 25px rgba(0, 0, 0, 0.1);
+}

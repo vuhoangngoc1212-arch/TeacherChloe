@@ -1,0 +1,80 @@
+{
+  "entities": {
+    "users": {
+      "title": "UserProfile",
+      "description": "User account schema containing authentication profile and role definition",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique identifier of the user matching Firebase Auth UID" },
+        "role": { "type": "string", "enum": ["teacher", "student"], "description": "System access control level" },
+        "name": { "type": "string", "description": "Display name of the tutor or student" },
+        "avatar": { "type": "string", "description": "Emoji identifier or photo url" },
+        "xp": { "type": "integer", "description": "Accumulated gamification points" },
+        "level": { "type": "integer", "description": "Calculated user skill level" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "ISO timestamps for record registration" }
+      },
+      "required": ["id", "role", "name", "xp", "level", "createdAt"]
+    },
+    "vocabulary": {
+      "title": "VocabularyItem",
+      "description": "Tutoring lexicon curated by teacher or sync'd from Google Sheets",
+      "type": "object",
+      "properties": {
+        "word": { "type": "string", "description": "English lexical token" },
+        "ipa": { "type": "string", "description": "International Phonetic Alphabet symbol" },
+        "meaning": { "type": "string", "description": "Semantic definition or translation" },
+        "example": { "type": "string", "description": "Contextual usage sentence" },
+        "translation": { "type": "string", "description": "Native language visual alternative" },
+        "audioURL": { "type": "string", "description": "Synthesized speech guide mp3 URL" },
+        "imageURL": { "type": "string", "description": "Illustrated depiction url" },
+        "lessonId": { "type": "string", "description": "Group code representing a syllabus session" },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"], "description": "Subjective scoring metric" }
+      },
+      "required": ["word", "meaning", "lessonId", "difficulty"]
+    },
+    "homework": {
+      "title": "HomeworkTask",
+      "description": "Assignment assigned to student by teacher",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The homework identity code" },
+        "studentId": { "type": "string", "description": "Owner student identity index" },
+        "type": { "type": "string", "enum": ["vocabulary", "pronunciation", "translation"], "description": "Homework test category" },
+        "status": { "type": "string", "enum": ["pending", "submitted", "reviewed"], "description": "Submission verification state" },
+        "answers": { "type": "array", "description": "Student user answers" },
+        "score": { "type": "number", "description": "Scoring feedback numeric mark" }
+      },
+      "required": ["id", "studentId", "type", "status"]
+    },
+    "progress": {
+      "title": "StudentProgress",
+      "description": "Student real-time gamification performance and record history",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "description": "Target student profile index" },
+        "xp": { "type": "integer", "description": "Total user score points" },
+        "streak": { "type": "integer", "description": "Consecutive days of platform involvement" },
+        "completedLessons": { "type": "array", "description": "Completed session course code array list" }
+      },
+      "required": ["studentId", "xp", "streak"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "users",
+      "description": "Read write permissions for profiles matching direct ownership or teacher scope"
+    },
+    "/vocabulary/{vocabularyId}": {
+      "schema": "vocabulary",
+      "description": "Global tutoring words editable by teacher, readable by everyone"
+    },
+    "/homework/{homeworkId}": {
+      "schema": "homework",
+      "description": "Course assignments manageable by teaching staff, answers editable by student"
+    },
+    "/progress/{studentId}": {
+      "schema": "progress",
+      "description": "Track record of user study status sync'd or earned through exercises"
+    }
+  }
+}

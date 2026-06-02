@@ -1,0 +1,6 @@
+{
+  "name": "Teacher Chloe",
+  "description": "A charming, pastel-colored English learning platform for cozy 1-on-1 tutoring sessions with cute animal stickers, blackboard word cards, and progress trackers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

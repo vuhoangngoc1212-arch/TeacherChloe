@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Pillar 1)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Global Helpers (Pillar 3 & Identity Checks)
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isUserRole(uid, role) {
+      return exists(/databases/$(database)/documents/users/$(uid)) && 
+             get(/databases/$(database)/documents/users/$(uid)).data.role == role;
+    }
+
+    function isTeacher(uid) {
+      return isUserRole(uid, 'teacher');
+    }
+
+    function isStudent(uid) {
+      return isUserRole(uid, 'student');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Users Collection ---
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isTeacher(request.auth.uid));
+      allow create: if isSignedIn() && request.auth.uid == userId && 
+                    incoming().role in ['teacher', 'student'] &&
+                    incoming().xp == 0 && incoming().level == 1 &&
+                    incoming().id == userId;
+      allow update: if isSignedIn() && (
+        // Self update of non-RBAC fields (e.g. changing themeAccent, name, avatar, xp, level)
+        (request.auth.uid == userId && 
+         incoming().role == existing().role && 
+         incoming().id == existing().id &&
+         incoming().diff(existing()).affectedKeys().hasAny(['name', 'avatar', 'xp', 'level', 'themeAccent'])) ||
+        // Teacher can update anything on student profiles
+        isTeacher(request.auth.uid)
+      );
+      allow delete: if isSignedIn() && isTeacher(request.auth.uid);
+    }
+
+    // --- Vocabulary Collection ---
+    match /vocabulary/{vocabularyId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isSignedIn() && isTeacher(request.auth.uid);
+    }
+
+    // --- Homework Collection ---
+    match /homework/{homeworkId} {
+      allow read: if isSignedIn() && (resource.data.studentId == request.auth.uid || isTeacher(request.auth.uid));
+      allow create: if isSignedIn() && isTeacher(request.auth.uid);
+      
+      // Update Split Tier (Pillar 4)
+      allow update: if isSignedIn() && (
+        // Tier 1: Teacher can grade and review
+        isTeacher(request.auth.uid) ||
+        // Tier 2: Student can submit answers while pending
+        (request.auth.uid == existing().studentId && 
+         existing().status == 'pending' &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['answers', 'status']) &&
+         incoming().status == 'submitted')
+      );
+      allow delete: if isSignedIn() && isTeacher(request.auth.uid);
+    }
+
+    // --- Student Progress Collection ---
+    match /progress/{studentId} {
+      allow read: if isSignedIn() && (request.auth.uid == studentId || isTeacher(request.auth.uid));
+      allow create, update: if isSignedIn() && (request.auth.uid == studentId || isTeacher(request.auth.uid));
+      allow delete: if isSignedIn() && isTeacher(request.auth.uid);
+    }
+  }
+}
